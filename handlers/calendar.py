@@ -2,7 +2,7 @@ from telegram import Update
 from telegram.ext import CallbackQueryHandler, CommandHandler, ContextTypes
 
 from config import ADMIN_ID
-from utils.notifier import list_events
+from utils.notifier import list_events, send_weather_to
 from utils.storage import mark_completed
 
 
@@ -32,6 +32,9 @@ async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     if data == "events":
         await list_events(context, query.message.chat_id)
+    elif data == "weather":
+        await query.edit_message_text("⏳ Получаю погоду...")
+        await send_weather_to(context.bot, query.message.chat_id)
     elif data == "set_chat":
         context.bot_data["chat_id"] = query.message.chat_id
         await query.edit_message_text("✅ Этот чат установлен для уведомлений.")

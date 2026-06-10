@@ -6,6 +6,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     keyboard = [
         [InlineKeyboardButton("📅 Ближайшие события", callback_data="events")],
+        [InlineKeyboardButton("🌤 Погода в Могилёве", callback_data="weather")],
         [InlineKeyboardButton("📍 Этот чат для уведомлений", callback_data="set_chat")],
     ]
     await update.message.reply_text(

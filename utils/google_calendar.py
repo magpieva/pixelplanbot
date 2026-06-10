@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import requests
 from dateutil.rrule import rrulestr
@@ -58,6 +58,36 @@ def get_events_in_range(ics_url: str, minutes_ahead=60):
         occurrences = _expand_occurrences(vevent, dtstart, until)
         for occ in occurrences:
             if now <= occ <= until:
+                found.append((occ, vevent))
+
+    seen = set()
+    deduped = []
+    for occ_dt, vevent in found:
+        uid = str(vevent.get("UID", ""))
+        key = (uid, occ_dt.isoformat())
+        if key not in seen:
+            seen.add(key)
+            deduped.append((occ_dt, vevent))
+
+    deduped.sort(key=lambda x: x[0])
+    return [e for _, e in deduped]
+
+
+def get_today_events(ics_url: str):
+    MSK = timezone(timedelta(hours=3))
+    now_msk = datetime.now(MSK)
+    day_start_msk = now_msk.replace(hour=0, minute=0, second=0, microsecond=0)
+    day_end_msk = day_start_msk + timedelta(days=1)
+
+    day_start_utc = day_start_msk.astimezone(UTC)
+    day_end_utc = day_end_msk.astimezone(UTC)
+    found = []
+
+    for vevent in _fetch_events(ics_url):
+        dtstart = _to_datetime(vevent.get("DTSTART").dt)
+        occurrences = _expand_occurrences(vevent, dtstart, day_end_utc)
+        for occ in occurrences:
+            if day_start_utc <= occ < day_end_utc:
                 found.append((occ, vevent))
 
     seen = set()
