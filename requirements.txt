@@ -1,0 +1,5 @@
+python-telegram-bot[job-queue]==21.*
+python-dotenv==1.*
+icalendar==5.*
+python-dateutil==2.*
+requests==2.*
